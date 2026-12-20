@@ -1,0 +1,76 @@
+useStandardNaming: true
+
+executor: LocalExecutor
+
+scheduler:
+  nodeSelector:
+    kubernetes.io/hostname: workhorse
+  resources:
+    requests:
+      cpu: "1"
+      memory: 2Gi
+
+apiServer:
+  nodeSelector:
+    kubernetes.io/hostname: workhorse
+  resources:
+    requests:
+      cpu: 500m
+      memory: 1Gi
+
+dagProcessor:
+  nodeSelector:
+    kubernetes.io/hostname: workhorse
+  resources:
+    requests:
+      cpu: 500m
+      memory: 1Gi
+
+triggerer:
+  nodeSelector:
+    kubernetes.io/hostname: workhorse
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+
+postgresql:
+  enabled: true
+  primary:
+    nodeSelector:
+      kubernetes.io/hostname: workhorse
+    resources:
+      requests:
+        cpu: 250m
+        memory: 512Mi
+
+config:
+  core:
+    parallelism: "4"
+    max_active_tasks_per_dag: "4"
+    max_active_runs_per_dag: "1"
+
+redis:
+    enabled: false
+
+statsd:
+    enabled: false
+
+dags:
+    persistence: 
+        enabled: false
+
+logs:
+    persistence:
+        enabled: false
+
+createUserJob:
+    useHelmHooks: false
+    applyCustomEnv: false
+
+migrateDatabaseJob: 
+    useHelmHooks: false
+    applyCustomEnv: false
+    jobAnnotations:
+        argocd.argoproj.io/hook: Sync
+        argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
